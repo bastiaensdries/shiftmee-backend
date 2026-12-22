@@ -11,7 +11,7 @@ Deze repo bevat de microservices en de API Gateway. De Flutter-app zit in [shift
 | Component | Poort | Databank | Taak |
 |---|---|---|---|
 | api-gateway | 8083 | – | enige toegang voor de app |
-| event-service | 8080 | MongoDB | projecten en hun shiften |
+| event-service | 8080 | MongoDB | projecten, hun shiften en alle foto's |
 | registration-service | 8081 | MySQL | kandidaturen |
 | user-service | 8082 | MySQL | profielen en rollen |
 
@@ -33,6 +33,8 @@ flowchart TD
 
 - [docs/scope.md](docs/scope.md): wat we bouwen en wat niet
 - [docs/api.md](docs/api.md): endpoints en JSON
+- [docs/class-diagram.md](docs/class-diagram.md): alle klassen en velden
+- [docs/testen.md](docs/testen.md): wat we testen en welke regels automatisch gecontroleerd worden
 - [docs/planning.md](docs/planning.md): taken en volgorde
 - [docs/ai-gebruik.md](docs/ai-gebruik.md): hoe we AI gebruiken
 - [CONTRIBUTING.md](CONTRIBUTING.md): hoe we samenwerken

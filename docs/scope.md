@@ -19,6 +19,10 @@
 - Een kandidatuur begint als `PENDING`. De organisator maakt er `APPROVED` of `REJECTED` van.
 - Een vrijwilliger ziet zijn eigen kandidaturen. Een organisator ziet ze allemaal.
 - Een organisator maakt een project met shiften aan.
+- Een project, shift en gebruiker kunnen elk één foto hebben.
+- Een gebruiker vult zijn eigen profiel in en kan het aanpassen.
+
+Alle klassen en velden staan in [class-diagram.md](class-diagram.md).
 
 ## Regels
 
@@ -26,6 +30,7 @@
 2. Je kan je maar één keer kandidaat stellen voor dezelfde shift.
 3. Een nieuwe gebruiker is altijd vrijwilliger. De eerste organisator zetten we vooraf in de databank.
 4. Elke organisator beheert alle projecten.
+5. Foto's zijn JPEG of PNG, maximaal 5 MB.
 
 ## Schermen in de app
 
@@ -33,14 +38,16 @@
 2. Lijst met projecten
 3. Detail van een project, met de shiften en de knop "Kandidaat stellen"
 4. Kandidaturen: de vrijwilliger ziet zijn status, de organisator keurt goed of weigert
+5. Profiel: naam, telefoon en foto. Verschijnt vanzelf bij de eerste login.
 
-Een project aanmaken gebeurt voorlopig via Postman.
+Een project aanmaken en er foto's aan toevoegen gebeurt voorlopig via Postman.
 
 ## Wat we niet bouwen
 
 - tickets, bezoekers of betalingen
 - projecten of shiften wijzigen of verwijderen
 - een kandidatuur intrekken
+- meerdere foto's per project, foto's bewerken of verwijderen
 - controle op overlappende shiften
 - het aantal vrije plaatsen tonen
 - zoeken, filteren, meldingen of e-mails

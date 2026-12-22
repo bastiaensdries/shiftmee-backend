@@ -5,21 +5,21 @@ Elke taak wordt een GitHub-issue. Persoon A en B spreken we nog af.
 ## Fase 1 – Afspraken (samen)
 
 - [ ] Documenten nalezen en goedkeuren
-- [ ] Bescherming van `main` aanzetten
-- [ ] Maven-structuur met vier lege projecten; `./mvnw verify` slaagt
-- [ ] Flutter-project aanmaken; `flutter test` slaagt
-- [ ] GitHub Actions test elke pull request, in beide repo's
+- [ ] Bescherming van `main` aanzetten: pull request verplicht, 0 goedkeuringen nodig
+- [ ] Backend: [taak 01](taken/01-projectstructuur.md), projectstructuur en automatische controle
+- [ ] App: `docs/taken/01-flutter-project.md` in shiftmee-app
 
 ## Fase 2 – Backend en app (tegelijk)
 
 | Taak | Repo | Wie | Klaar als |
 |---|---|---|---|
 | event-service | backend | A | projecten opvragen en aanmaken werkt, met tests |
-| api-gateway | backend | A | alle 7 endpoints zijn bereikbaar via poort 8083 |
+| foto's in de event-service | backend | A | foto uploaden en opvragen werkt, met tests |
+| api-gateway | backend | A | alle 10 endpoints zijn bereikbaar via poort 8083 |
 | lijst en detail | app | A | projecten en shiften zijn zichtbaar met voorbeelddata |
-| user-service | backend | B | profiel opvragen en aanmaken werkt, met tests |
+| user-service | backend | B | profiel opvragen, aanmaken en aanpassen werkt, met tests |
 | registration-service | backend | B | kandidaat stellen en beslissen werkt, met tests |
-| login en kandidaturen | app | B | beide schermen werken met voorbeelddata en een testgebruiker |
+| login, profiel en kandidaturen | app | B | de drie schermen werken met voorbeelddata en een testgebruiker |
 
 Volgorde voor de backend: eerst user-service en event-service, dan registration-service, want die gebruikt de twee andere.
 
