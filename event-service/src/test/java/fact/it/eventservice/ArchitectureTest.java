@@ -121,8 +121,7 @@ class ArchitectureTest {
                     .that()
                     .resideInAPackage(DTO)
                     .should()
-                    .dependOnClassesThat(
-                            resideInAPackage(MODEL).and(DescribedPredicate.not(ENUMS)))
+                    .dependOnClassesThat(resideInAPackage(MODEL).and(DescribedPredicate.not(ENUMS)))
                     .allowEmptyShould(true);
 
     // Als tekst, want geen enkele service heeft zowel JPA als MongoDB.
@@ -147,8 +146,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule RULE_9_REPOSITORY_NAMES = nameMatchesPackage("Repository", REPOSITORY);
 
-    @ArchTest
-    static final ArchRule RULE_9_CLIENT_NAMES = nameMatchesPackage("Client", CLIENT);
+    @ArchTest static final ArchRule RULE_9_CLIENT_NAMES = nameMatchesPackage("Client", CLIENT);
 
     @ArchTest static final ArchRule RULE_9_MAPPER_NAMES = nameMatchesPackage("Mapper", MAPPER);
 

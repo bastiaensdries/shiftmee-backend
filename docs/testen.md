@@ -46,6 +46,6 @@ ArchUnit controleert deze regels bij elke test. Breekt iemand of een AI een rege
 
 ## Dekking
 
-De build faalt als `service.impl` en `mapper` samen onder **90 %** van de regels of **80 %** van de vertakkingen zakken (JaCoCo).
+De build faalt als `service.impl` en `mapper` samen onder **90 %** van de regels of **80 %** van de vertakkingen zakken (JaCoCo). Enkel unit tests (`*Test`) tellen mee, integratietests (`*IT`) niet.
 
 Dat is een ondergrens, geen doel. Een hoog percentage bewijst alleen dat code uitgevoerd is, niet dat het resultaat gecontroleerd is. Kijk in een review dus naar de asserts. Schrijf geen tests voor getters, setters of code van Spring zelf.
