@@ -10,14 +10,14 @@ Geldt voor beide repo's.
 4. Werk met één AI-sessie per issue.
 5. Voer de tests uit.
 6. Push de branch en open een pull request.
-7. De ander leest de code en stelt er minstens één vraag over.
-8. Pas na akkoord en groene tests voegen we samen (**Squash and merge**). Verwijder daarna de branch.
+7. Zijn de tests groen? Voeg dan zelf samen (**Squash and merge**) en verwijder de branch. Wachten op de ander hoeft niet.
+8. De ander bekijkt de pull request achteraf, wanneer het past, en stelt er minstens één vraag over.
 
 ## Regels
 
 - `main` werkt altijd. Niemand pusht er rechtstreeks naar.
 - Voeg niets samen dat je niet zelf kan uitleggen.
-- De API wijzigt alleen in overleg: eerst `docs/api.md` en `docs/class-diagram.md` in shiftmee-backend, daarna de code.
+- Uitzondering: de API wijzigt alleen in overleg, want de ander bouwt erop verder. Stuur een bericht en wacht op antwoord. Pas eerst `docs/api.md` en `docs/class-diagram.md` in shiftmee-backend aan, daarna de code.
 - Hou branches klein, hooguit een paar dagen werk.
 - Geen wachtwoorden of sleutels in de repo of in een prompt.
 

@@ -5,7 +5,7 @@ Elke taak wordt een GitHub-issue. Persoon A en B spreken we nog af.
 ## Fase 1 – Afspraken (samen)
 
 - [ ] Documenten nalezen en goedkeuren
-- [ ] Bescherming van `main` aanzetten
+- [ ] Bescherming van `main` aanzetten: pull request verplicht, 0 goedkeuringen nodig
 - [ ] Maven-structuur met vier lege projecten; `./mvnw verify` slaagt
 - [ ] Flutter-project aanmaken; `flutter test` slaagt
 - [ ] GitHub Actions test elke pull request, in beide repo's
