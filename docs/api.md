@@ -47,6 +47,7 @@ De services veranderen daardoor niet. Ze sturen de header door als ze een andere
 | 403 | geen organisator |
 | 404 | niet gevonden |
 | 409 | kan niet: shift vol, al kandidaat of profiel bestaat al |
+| 503 | een andere service is niet bereikbaar of geeft een fout |
 
 ## Events
 
@@ -116,7 +117,7 @@ De event-service maakt de id's van het project en de shiften. Het antwoord is he
 }
 ```
 
-Fouten: 400, 401, 403.
+Fouten: 400, 401, 403, 503.
 
 ## Images
 

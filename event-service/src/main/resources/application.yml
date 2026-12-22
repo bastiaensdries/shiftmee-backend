@@ -6,3 +6,6 @@ spring:
     host: ${MONGODB_HOST:localhost}
     port: ${MONGODB_PORT:27017}
     database: eventdb
+
+userservice:
+  baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
