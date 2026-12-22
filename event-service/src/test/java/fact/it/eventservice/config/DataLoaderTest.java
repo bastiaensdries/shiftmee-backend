@@ -3,13 +3,17 @@ package fact.it.eventservice.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import fact.it.eventservice.model.Event;
+import fact.it.eventservice.model.Image;
 import fact.it.eventservice.model.Location;
 import fact.it.eventservice.model.Shift;
 import fact.it.eventservice.repository.EventRepository;
+import fact.it.eventservice.repository.ImageRepository;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -21,23 +25,26 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.ClassPathResource;
 
 @ExtendWith(MockitoExtension.class)
 class DataLoaderTest {
 
     @Mock private EventRepository eventRepository;
+    @Mock private ImageRepository imageRepository;
 
     @Captor private ArgumentCaptor<Iterable<Event>> captor;
+    @Captor private ArgumentCaptor<Image> imageCaptor;
 
     private DataLoader dataLoader;
 
     @BeforeEach
     void setUp() {
-        dataLoader = new DataLoader(eventRepository);
+        dataLoader = new DataLoader(eventRepository, imageRepository);
     }
 
     @Test
-    void run_noEventsExist_savesBothProjectsWithTheirShifts() {
+    void run_noEventsExist_savesBothProjectsWithTheirShifts() throws IOException {
         // Arrange
         when(eventRepository.count()).thenReturn(0L);
 
@@ -57,7 +64,6 @@ class DataLoaderTest {
         assertThat(first.getStartDate()).isEqualTo(LocalDate.of(2027, 7, 10));
         assertThat(first.getEndDate()).isEqualTo(LocalDate.of(2027, 7, 11));
         assertThat(first.getContactEmail()).isEqualTo("organisator@example.com");
-        assertThat(first.getImageUrl()).isNull();
 
         Location firstLocation = first.getLocation();
         assertThat(firstLocation.getName()).isEqualTo("Stadspark");
@@ -93,7 +99,6 @@ class DataLoaderTest {
         assertThat(second.getStartDate()).isEqualTo(LocalDate.of(2027, 5, 22));
         assertThat(second.getEndDate()).isEqualTo(LocalDate.of(2027, 5, 22));
         assertThat(second.getContactEmail()).isEqualTo("organisator@example.com");
-        assertThat(second.getImageUrl()).isNull();
 
         Location secondLocation = second.getLocation();
         assertThat(secondLocation.getName()).isEqualTo("Sporthal");
@@ -128,7 +133,34 @@ class DataLoaderTest {
     }
 
     @Test
-    void run_eventsAlreadyExist_savesNothing() {
+    void run_noEventsExist_savesPhotoOfEachProject() throws IOException {
+        // Arrange
+        when(eventRepository.count()).thenReturn(0L);
+
+        // Act
+        dataLoader.run();
+
+        // Assert
+        verify(eventRepository).saveAll(captor.capture());
+        List<Event> events = new ArrayList<>();
+        captor.getValue().forEach(events::add);
+        verify(imageRepository, times(2)).save(imageCaptor.capture());
+        List<Image> images = imageCaptor.getAllValues();
+        assertThat(images).extracting(Image::getId).doesNotContainNull().doesNotHaveDuplicates();
+
+        Image festivalPhoto = images.get(0);
+        assertThat(festivalPhoto.getContentType()).isEqualTo("image/jpeg");
+        assertThat(festivalPhoto.getData()).isEqualTo(photo("zomerfestival.jpg"));
+        assertThat(events.get(0).getImageUrl()).isEqualTo("/images/" + festivalPhoto.getId());
+
+        Image runPhoto = images.get(1);
+        assertThat(runPhoto.getContentType()).isEqualTo("image/png");
+        assertThat(runPhoto.getData()).isEqualTo(photo("buurtloop.png"));
+        assertThat(events.get(1).getImageUrl()).isEqualTo("/images/" + runPhoto.getId());
+    }
+
+    @Test
+    void run_eventsAlreadyExist_savesNothing() throws IOException {
         // Arrange
         when(eventRepository.count()).thenReturn(2L);
 
@@ -137,5 +169,10 @@ class DataLoaderTest {
 
         // Assert
         verify(eventRepository, never()).saveAll(any());
+        verify(imageRepository, never()).save(any());
+    }
+
+    private byte[] photo(String fileName) throws IOException {
+        return new ClassPathResource("images/" + fileName).getContentAsByteArray();
     }
 }
