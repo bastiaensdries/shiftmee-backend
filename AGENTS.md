@@ -6,6 +6,7 @@ ShiftMee: vrijwilligers stellen zich kandidaat voor shiften van een project. Sch
 
 - `docs/scope.md`: wat we bouwen en wat **niet**
 - `docs/api.md`: de API-afspraken, ook gebruikt door de app
+- `docs/class-diagram.md`: de klassen, velden en types die je moet gebruiken
 - het GitHub-issue waaraan je werkt
 
 ## Belangrijkste regel
@@ -25,6 +26,9 @@ Lagen per service, in package `fact.it.<servicenaam>` (bijvoorbeeld `fact.it.eve
 - `service.impl`: de uitwerking, bijvoorbeeld `EventServiceImpl`
 - `repository`: toegang tot de databank
 - `model`: entiteiten of documenten
+- `client`: oproepen naar andere services, bijvoorbeeld `UserClient`
+- `config`: configuratie en voorbeelddata
+- `exception`: `GlobalExceptionHandler`
 - `dto`: wat binnenkomt en buitengaat; geef nooit een entiteit terug
 
 ## Code
@@ -49,7 +53,7 @@ Services lezen het e-mailadres alleen uit de header `X-User-Email`. Lees nooit z
 ## Niet doen
 
 - Geen wachtwoorden, sleutels of `.env` committen.
-- `docs/api.md` niet wijzigen zonder akkoord van beide studenten.
+- `docs/api.md` en `docs/class-diagram.md` niet wijzigen zonder akkoord van beide studenten.
 - Niet rechtstreeks op `main` werken.
 - Geen bestanden aanpassen die niets met de taak te maken hebben.
 

@@ -17,7 +17,7 @@ Geldt voor beide repo's.
 
 - `main` werkt altijd. Niemand pusht er rechtstreeks naar.
 - Voeg niets samen dat je niet zelf kan uitleggen.
-- De API wijzigt alleen in overleg: eerst `docs/api.md` in shiftmee-backend, daarna de code.
+- De API wijzigt alleen in overleg: eerst `docs/api.md` en `docs/class-diagram.md` in shiftmee-backend, daarna de code.
 - Hou branches klein, hooguit een paar dagen werk.
 - Geen wachtwoorden of sleutels in de repo of in een prompt.
 
