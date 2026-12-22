@@ -1,4 +1,4 @@
-# Enkel de databanken voor lokaal gebruik. De services zelf komen erbij in fase 4.
+# De hele backend. Bouw eerst de jars, zie "Starten" in README.md.
 services:
   event-db:
     image: mongo:8
@@ -41,6 +41,63 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # De services hebben bewust geen ports: enkel de gateway is van buiten bereikbaar. Anders
+  # kan iemand de gateway omzeilen en zelf een X-User-Email kiezen.
+  # TZ: MongoDB bewaart in UTC, dus zonder de Belgische tijdzone verschuiven uren en datums.
+  event-service:
+    build: ./event-service
+    image: r1008683/shiftmee-event-service
+    environment:
+      TZ: Europe/Brussels
+      MONGODB_HOST: event-db
+      MONGODB_PORT: 27017
+      USER_SERVICE_BASEURL: user-service:8082
+    depends_on:
+      event-db:
+        condition: service_healthy
+
+  registration-service:
+    build: ./registration-service
+    image: r1008683/shiftmee-registration-service
+    environment:
+      TZ: Europe/Brussels
+      MYSQL_DB_HOST: registration-db
+      MYSQL_DB_PORT: 3306
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD:-localdev}
+      EVENT_SERVICE_BASEURL: event-service:8080
+      USER_SERVICE_BASEURL: user-service:8082
+    depends_on:
+      registration-db:
+        condition: service_healthy
+
+  user-service:
+    build: ./user-service
+    image: r1008683/shiftmee-user-service
+    environment:
+      TZ: Europe/Brussels
+      MYSQL_DB_HOST: user-db
+      MYSQL_DB_PORT: 3306
+      MYSQL_DB_PASSWORD: ${MYSQL_DB_PASSWORD:-localdev}
+      ORGANIZER_EMAIL: ${ORGANIZER_EMAIL:-organisator@example.com}
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    image: r1008683/shiftmee-api-gateway
+    environment:
+      TZ: Europe/Brussels
+      EVENT_SERVICE_BASEURL: event-service:8080
+      REGISTRATION_SERVICE_BASEURL: registration-service:8081
+      USER_SERVICE_BASEURL: user-service:8082
+    ports:
+      - "8083:8083"
+    depends_on:
+      - event-service
+      - registration-service
+      - user-service
 
 volumes:
   event-data:

@@ -1,0 +1,3 @@
+# Enkel de jar gaat mee naar Docker.
+*
+!target/*.jar
