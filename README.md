@@ -29,6 +29,27 @@ flowchart TD
     us --> mysql2[(MySQL users)]
 ```
 
+## Starten
+
+Je hebt Docker Desktop en Java 17 of hoger nodig. In PowerShell:
+
+```powershell
+.\mvnw.cmd package -DskipTests
+docker compose up -d --build
+```
+
+Na ongeveer een minuut staan de projecten op <http://localhost:8083/events>. Enkel de gateway is bereikbaar, de services niet.
+
+| Wat | Commando |
+|---|---|
+| images van Docker Hub gebruiken, zonder zelf te bouwen | `docker compose pull`, dan `docker compose up -d --no-build` |
+| enkel de databanken, om een service in je IDE te starten | `docker compose up -d event-db registration-db user-db` |
+| logboek van een service | `docker compose logs event-service` |
+| stoppen, de gegevens blijven | `docker compose stop` |
+| alles verwijderen, **ook de gegevens** | `docker compose down -v` |
+
+Een ander wachtwoord of een andere organisator? Kopieer `.env.example` naar `.env` en pas de waarden aan. Het wachtwoord moet je vóór de eerste start kiezen: een bestaande databank behoudt het oude.
+
 ## Documentatie
 
 - [docs/scope.md](docs/scope.md): wat we bouwen en wat niet

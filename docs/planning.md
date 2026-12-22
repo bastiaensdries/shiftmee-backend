@@ -6,7 +6,7 @@ Elke taak wordt een GitHub-issue. Persoon A en B spreken we nog af.
 
 - [ ] Documenten nalezen en goedkeuren
 - [ ] Bescherming van `main` aanzetten: pull request verplicht, 0 goedkeuringen nodig
-- [ ] Backend: [taak 01](taken/01-projectstructuur.md), projectstructuur en automatische controle
+- [x] Backend: [taak 01](taken/01-projectstructuur.md), projectstructuur en automatische controle
 - [ ] App: `docs/taken/01-flutter-project.md` in shiftmee-app
 
 ## Fase 2 – Backend en app (tegelijk)
@@ -30,8 +30,8 @@ Volgorde voor de backend: eerst user-service en event-service, dan registration-
 
 ## Fase 4 – Basis afwerken
 
-- [ ] Dockerfile per service en gateway
-- [ ] `docker-compose.yml` met databanken
+- [x] Dockerfile per service en gateway
+- [x] `docker-compose.yml` met databanken
 - [ ] GitHub Actions bouwt en publiceert de containers
 - [ ] Integratietests nakijken
 - [ ] README afwerken
