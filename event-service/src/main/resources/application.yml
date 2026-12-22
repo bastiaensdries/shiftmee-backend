@@ -6,6 +6,10 @@ spring:
     host: ${MONGODB_HOST:localhost}
     port: ${MONGODB_PORT:27017}
     database: eventdb
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 userservice:
   baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
