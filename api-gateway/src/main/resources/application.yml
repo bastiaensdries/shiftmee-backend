@@ -1,2 +1,48 @@
 server:
   port: 8083
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # /events op de gateway wordt /api/events bij de service.
+          default-filters:
+            - PrefixPath=/api
+          # Exact pad en methode: alles wat hier niet staat, geeft 404.
+          routes:
+            - id: events
+              uri: http://${EVENT_SERVICE_BASEURL:localhost:8080}
+              predicates:
+                - Path=/events
+                - Method=GET,POST
+            - id: image-upload
+              uri: http://${EVENT_SERVICE_BASEURL:localhost:8080}
+              predicates:
+                - Path=/images
+                - Method=POST
+            - id: image
+              uri: http://${EVENT_SERVICE_BASEURL:localhost:8080}
+              predicates:
+                - Path=/images/{id}
+                - Method=GET
+            - id: registrations
+              uri: http://${REGISTRATION_SERVICE_BASEURL:localhost:8081}
+              predicates:
+                - Path=/registrations
+                - Method=GET,POST
+            - id: registration-status
+              uri: http://${REGISTRATION_SERVICE_BASEURL:localhost:8081}
+              predicates:
+                - Path=/registrations/{id}
+                - Method=PUT
+            - id: users
+              uri: http://${USER_SERVICE_BASEURL:localhost:8082}
+              predicates:
+                - Path=/users
+                - Method=POST
+            - id: current-user
+              uri: http://${USER_SERVICE_BASEURL:localhost:8082}
+              predicates:
+                - Path=/users/me
+                - Method=GET,PUT
