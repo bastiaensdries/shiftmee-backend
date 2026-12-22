@@ -6,3 +6,12 @@ spring:
     url: jdbc:mysql://${MYSQL_DB_HOST:localhost}:${MYSQL_DB_PORT:3308}/registrationdb
     username: ${MYSQL_DB_USERNAME:root}
     password: ${MYSQL_DB_PASSWORD:localdev}
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+eventservice:
+  baseurl: ${EVENT_SERVICE_BASEURL:localhost:8080}
+
+userservice:
+  baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
