@@ -34,7 +34,7 @@ Voor de tests: de bijhorende teststarters, Testcontainers voor MongoDB en MySQL,
 | Variabele | Service | Lokale standaard |
 |---|---|---|
 | `MONGODB_HOST`, `MONGODB_PORT` | event | `localhost`, `27017` (databank `eventdb`) |
-| `MYSQL_DB_HOST`, `MYSQL_DB_PORT` | registration | `localhost`, `3306` (databank `registrationdb`) |
+| `MYSQL_DB_HOST`, `MYSQL_DB_PORT` | registration | `localhost`, `3308` (databank `registrationdb`) |
 | `MYSQL_DB_HOST`, `MYSQL_DB_PORT` | user | `localhost`, `3307` (databank `userdb`) |
 | `MYSQL_DB_USERNAME`, `MYSQL_DB_PASSWORD` | registration, user | `root`, `localdev` |
 
