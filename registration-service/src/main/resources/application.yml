@@ -9,3 +9,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+
+eventservice:
+  baseurl: ${EVENT_SERVICE_BASEURL:localhost:8080}
+
+userservice:
+  baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
