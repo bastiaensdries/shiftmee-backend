@@ -138,7 +138,7 @@ Test beide gevallen. Geen projecten: beide worden bewaard met de juiste namen en
 
 Pas na het akkoord over 503.
 
-- `docs/api.md`, als aparte commit: in de tabel met codes `503`, "een andere service is niet bereikbaar", en 503 bij de fouten van `POST /events`
+- `docs/api.md`, als aparte commit: in de tabel met codes `503`, "een andere service is niet bereikbaar of geeft een fout", en 503 bij de fouten van `POST /events`
 - `application.yml`: `userservice.baseurl: ${USER_SERVICE_BASEURL:localhost:8082}`
 - `.env.example`: `USER_SERVICE_BASEURL`, onder de kop van de event-service
 - `config/WebClientConfig.java`: een bean `WebClient`, gebouwd met de `WebClient.Builder` van Spring Boot
