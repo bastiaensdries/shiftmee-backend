@@ -3,11 +3,14 @@ package fact.it.eventservice;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import fact.it.eventservice.client.UserClient;
 import fact.it.eventservice.dto.EventResponse;
+import fact.it.eventservice.dto.ImageResponse;
 import fact.it.eventservice.dto.ShiftResponse;
 import fact.it.eventservice.dto.UserResponse;
 import fact.it.eventservice.model.Event;
@@ -21,8 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
@@ -144,5 +149,50 @@ class EventServiceApplicationIT {
                         .getResponse()
                         .getContentAsString();
         assertThat(jsonMapper.readValue(listJson, EventResponse[].class)).contains(created);
+    }
+
+    @Test
+    void image_uploadAndGet_returnsSameBytes(
+            @Autowired MockMvc mockMvc, @Autowired JsonMapper jsonMapper) throws Exception {
+        byte[] data = {1, 2, 3, 4, 5};
+
+        // Uploaden
+        String uploadedJson =
+                mockMvc.perform(
+                                multipart("/api/images")
+                                        .file(
+                                                new MockMultipartFile(
+                                                        "file", "foto.png", "image/png", data))
+                                        .header("X-User-Email", EMAIL))
+                        .andExpect(status().isCreated())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+        ImageResponse uploaded = jsonMapper.readValue(uploadedJson, ImageResponse.class);
+
+        // Opvragen
+        mockMvc.perform(get("/api" + uploaded.getImageUrl()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(content().bytes(data));
+    }
+
+    @Test
+    void application_starts_savesPhotoOfExampleEvent(
+            @Autowired MockMvc mockMvc, @Autowired EventRepository eventRepository)
+            throws Exception {
+        // Arrange
+        Event festival =
+                eventRepository.findAll().stream()
+                        .filter(event -> event.getName().equals("Zomerfestival"))
+                        .findFirst()
+                        .orElseThrow();
+        byte[] photo = new ClassPathResource("images/zomerfestival.jpg").getContentAsByteArray();
+
+        // Act and assert
+        mockMvc.perform(get("/api" + festival.getImageUrl()))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
+                .andExpect(content().bytes(photo));
     }
 }

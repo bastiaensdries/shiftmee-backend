@@ -1,15 +1,20 @@
 package fact.it.eventservice.config;
 
 import fact.it.eventservice.model.Event;
+import fact.it.eventservice.model.Image;
 import fact.it.eventservice.model.Location;
 import fact.it.eventservice.model.Shift;
 import fact.it.eventservice.repository.EventRepository;
+import fact.it.eventservice.repository.ImageRepository;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,16 +22,31 @@ import org.springframework.stereotype.Component;
 public class DataLoader implements CommandLineRunner {
 
     private final EventRepository eventRepository;
+    private final ImageRepository imageRepository;
 
     @Override
-    public void run(String... args) {
+    public void run(String... args) throws IOException {
         if (eventRepository.count() > 0) {
             return;
         }
-        eventRepository.saveAll(List.of(zomerfestival(), buurtloop()));
+        String festivalImageUrl = saveImage("zomerfestival.jpg", MediaType.IMAGE_JPEG_VALUE);
+        String runImageUrl = saveImage("buurtloop.png", MediaType.IMAGE_PNG_VALUE);
+        eventRepository.saveAll(List.of(zomerfestival(festivalImageUrl), buurtloop(runImageUrl)));
     }
 
-    private Event zomerfestival() {
+    // Geeft het pad van de bewaarde foto terug. Een mapper mag hier niet: architectuurregel 4.
+    private String saveImage(String fileName, String contentType) throws IOException {
+        Image image =
+                Image.builder()
+                        .id(UUID.randomUUID().toString())
+                        .contentType(contentType)
+                        .data(new ClassPathResource("images/" + fileName).getContentAsByteArray())
+                        .build();
+        imageRepository.save(image);
+        return "/images/" + image.getId();
+    }
+
+    private Event zomerfestival(String imageUrl) {
         return Event.builder()
                 .name("Zomerfestival")
                 .description("Muziekfestival in het park")
@@ -40,6 +60,7 @@ public class DataLoader implements CommandLineRunner {
                 .startDate(LocalDate.of(2027, 7, 10))
                 .endDate(LocalDate.of(2027, 7, 11))
                 .contactEmail("organisator@example.com")
+                .imageUrl(imageUrl)
                 .shifts(
                         List.of(
                                 Shift.builder()
@@ -63,7 +84,7 @@ public class DataLoader implements CommandLineRunner {
                 .build();
     }
 
-    private Event buurtloop() {
+    private Event buurtloop(String imageUrl) {
         return Event.builder()
                 .name("Buurtloop")
                 .description("Loopwedstrijd voor jong en oud")
@@ -76,6 +97,7 @@ public class DataLoader implements CommandLineRunner {
                 .startDate(LocalDate.of(2027, 5, 22))
                 .endDate(LocalDate.of(2027, 5, 22))
                 .contactEmail("organisator@example.com")
+                .imageUrl(imageUrl)
                 .shifts(
                         List.of(
                                 Shift.builder()

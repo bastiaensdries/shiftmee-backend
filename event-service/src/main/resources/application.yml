@@ -1,11 +1,19 @@
 server:
   port: 8080
+  tomcat:
+    # Tomcat leest de rest van een te grote upload nog in, tot deze grens. Met de standaard
+    # van 2MB verbreekt hij de verbinding, en ziet een browser een netwerkfout in plaats van 400.
+    max-swallow-size: 20MB
 
 spring:
   mongodb:
     host: ${MONGODB_HOST:localhost}
     port: ${MONGODB_PORT:27017}
     database: eventdb
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 userservice:
   baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
