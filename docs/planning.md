@@ -1,48 +1,72 @@
 # Planning
 
-Elke taak wordt een GitHub-issue. Persoon A en B spreken we nog af.
+Bijgewerkt op 22 december 2026. Een taak staat als bestand in `docs/taken` of als GitHub-issue. "Vrij" betekent: nog niemand is eraan begonnen. Laat het weten voor je start.
+
+## Verder werken
+
+**De backend werkt:** alle 10 endpoints uit [api.md](api.md) zijn klaar, getest en bereikbaar via de gateway op poort 8083. Starten staat in de [README](../README.md#starten).
+
+**De volgende vrije taak is de app:** begin met `docs/taken/01-flutter-project.md` in shiftmee-app. Daarna de schermen hieronder.
+
+1. Clone beide repo's naast elkaar in één map. Heb je ze al, voer dan in elke repo `git switch main` en `git pull` uit.
+2. Start de backend zoals in de README. Vanuit een Android-emulator is het adres `http://10.0.2.2:8083`.
+3. Typ in Claude Code, in shiftmee-app: `/start-taak docs/taken/01-flutter-project.md`
+
+Zolang OAuth2 er niet is, kies je zelf wie je bent met de header `X-User-Email`:
+
+- **Organisator:** `organisator@example.com` bestaat al.
+- **Vrijwilliger:** neem een ander adres en maak eerst een profiel met `POST /users`.
+
+Bij de eerste start staan er twee projecten met een foto klaar. "Inschrijvingen" van de Buurtloop heeft maar 1 plaats: handig om `Shift is full` te tonen.
 
 ## Fase 1 – Afspraken (samen)
 
 - [ ] Documenten nalezen en goedkeuren
-- [ ] Bescherming van `main` aanzetten: pull request verplicht, 0 goedkeuringen nodig
+- [x] Backend: bescherming van `main`
+- [ ] App: bescherming van `main`, zodra taak 01 van de app klaar is
 - [x] Backend: [taak 01](taken/01-projectstructuur.md), projectstructuur en automatische controle
-- [ ] App: `docs/taken/01-flutter-project.md` in shiftmee-app
+- [ ] App: `docs/taken/01-flutter-project.md` in shiftmee-app (vrij)
 
-## Fase 2 – Backend en app (tegelijk)
+## Fase 2 – Backend en app
 
 | Taak | Repo | Wie | Klaar als |
 |---|---|---|---|
-| event-service | backend | A | projecten opvragen en aanmaken werkt, met tests |
-| foto's in de event-service | backend | A | foto uploaden en opvragen werkt, met tests |
-| api-gateway | backend | A | alle 10 endpoints zijn bereikbaar via poort 8083 |
-| lijst en detail | app | A | projecten en shiften zijn zichtbaar met voorbeelddata |
-| user-service | backend | B | profiel opvragen, aanmaken en aanpassen werkt, met tests |
-| registration-service | backend | B | kandidaat stellen en beslissen werkt, met tests |
-| login, profiel en kandidaturen | app | B | de drie schermen werken met voorbeelddata en een testgebruiker |
+| [user-service](taken/02-user-service.md) | backend | Dries, klaar | profiel opvragen, aanmaken en aanpassen werkt, met tests |
+| [event-service](taken/03-event-service.md) | backend | Dries, klaar | projecten opvragen en aanmaken werkt, met tests |
+| [foto's in de event-service](taken/04-fotos.md) | backend | Dries, klaar | foto uploaden en opvragen werkt, met tests |
+| [api-gateway](taken/05-api-gateway.md) | backend | Dries, klaar | alle 10 endpoints zijn bereikbaar via poort 8083 |
+| [registration-service](taken/06-registration-service.md) | backend | Dries, klaar | kandidaat stellen en beslissen werkt, met tests |
+| lijst en detail | app | vrij | projecten en shiften zijn zichtbaar |
+| login, profiel en kandidaturen | app | vrij | de drie schermen werken met een testgebruiker |
 
-Volgorde voor de backend: eerst user-service en event-service, dan registration-service, want die gebruikt de twee andere.
+De app hoeft niet meer met voorbeelddata te werken: de echte backend is er.
 
 ## Fase 3 – Verbinden (samen)
 
-- [ ] De app gebruikt de gateway in plaats van voorbeelddata
+- [ ] De app gebruikt de gateway
 - [ ] Demo: kandidaat stellen, goedkeuren, resultaat zien
 
 ## Fase 4 – Basis afwerken
 
-- [x] Dockerfile per service en gateway
-- [x] `docker-compose.yml` met databanken
-- [ ] GitHub Actions bouwt en publiceert de containers
+- [x] Dockerfile per service en gateway ([taak 07](taken/07-docker.md))
+- [x] `docker-compose.yml` met alle services en databanken
+- [x] GitHub Actions bouwt en publiceert de containers op [Docker Hub](https://hub.docker.com/u/r1008683)
 - [ ] Integratietests nakijken
 - [ ] README afwerken
 - [ ] Agent Readiness minstens L2: `npx @kodus/agent-readiness .`
 
 ## Fase 5 – Uitbreidingen (een voor een)
 
-- [ ] OAuth2 via Google, ook in de app
+- [ ] OAuth2 via Google, ook in de app. Dries bereidt dit voor in Google Cloud.
 - [ ] Rate limiting
 - [ ] Kubernetes met ClusterIP en NodePort
 - [ ] Prometheus, met screenshots
 - [ ] Grafana
 
 Bij elke uitbreiding legt degene die ze bouwde ze kort uit aan de ander.
+
+## Voor later, geen haast
+
+- Draait een service niet, dan geeft de gateway 500 zonder onze `message`. De app moet daar tegen kunnen, en ook tegen een verbroken verbinding bij foto's boven 20 MB.
+- De twee voorbeeldfoto's vervangen door neutrale beelden zonder logo, met dezelfde naam en hetzelfde type.
+- De app moet bij het uploaden het type van de foto meesturen (`image/jpeg` of `image/png`).
