@@ -34,6 +34,7 @@ flowchart TD
 - [docs/scope.md](docs/scope.md): wat we bouwen en wat niet
 - [docs/api.md](docs/api.md): endpoints en JSON
 - [docs/class-diagram.md](docs/class-diagram.md): alle klassen en velden
+- [docs/testen.md](docs/testen.md): wat we testen en welke regels automatisch gecontroleerd worden
 - [docs/planning.md](docs/planning.md): taken en volgorde
 - [docs/ai-gebruik.md](docs/ai-gebruik.md): hoe we AI gebruiken
 - [CONTRIBUTING.md](CONTRIBUTING.md): hoe we samenwerken

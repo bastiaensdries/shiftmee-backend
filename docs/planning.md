@@ -6,9 +6,8 @@ Elke taak wordt een GitHub-issue. Persoon A en B spreken we nog af.
 
 - [ ] Documenten nalezen en goedkeuren
 - [ ] Bescherming van `main` aanzetten: pull request verplicht, 0 goedkeuringen nodig
-- [ ] Maven-structuur met vier lege projecten; `./mvnw verify` slaagt
-- [ ] Flutter-project aanmaken; `flutter test` slaagt
-- [ ] GitHub Actions test elke pull request, in beide repo's
+- [ ] Backend: [taak 01](taken/01-projectstructuur.md), projectstructuur en automatische controle
+- [ ] App: `docs/taken/01-flutter-project.md` in shiftmee-app
 
 ## Fase 2 – Backend en app (tegelijk)
 

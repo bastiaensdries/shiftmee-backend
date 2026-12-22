@@ -4,7 +4,7 @@ Dit document toont welke klassen en velden er nodig zijn. Het hoort bij [api.md]
 
 **Voor AI-tools:** gebruik exact deze klassen, namen en types. Voeg niets toe zonder het eerst te vragen. Spreken dit document en `api.md` elkaar tegen? Meld het en kies niet zelf.
 
-**Leeswijzer:** bij de controllers en services in deel 4, 5 en 6 staan bij lange methodes enkel de types van de parameters. De eerste `String` is daar altijd `userEmail`, uit de header `X-User-Email`.
+**Leeswijzer:** bij de controllers, services en mappers in deel 4, 5 en 6 staan bij lange methodes enkel de types van de parameters. De eerste `String` is daar altijd `userEmail`, uit de header `X-User-Email`.
 
 ## 1. Overzicht: wat we bewaren
 
@@ -181,6 +181,8 @@ Spring Boot laat standaard maar 1 MB per bestand toe. Zet daarom in de event-ser
 
 Package `fact.it.eventservice`
 
+Projecten:
+
 ```mermaid
 classDiagram
     direction TB
@@ -189,27 +191,18 @@ classDiagram
         +getEvent(String id) EventResponse
         +createEvent(String, EventRequest) EventResponse
     }
-    class ImageController {
-        +uploadImage(String, MultipartFile) ImageResponse
-        +getImage(String id) ResponseEntity
-    }
     class EventService {
         <<interface>>
         +getEvents() List~EventResponse~
         +getEvent(String id) EventResponse
         +createEvent(String, EventRequest) EventResponse
     }
-    class ImageService {
-        <<interface>>
-        +saveImage(MultipartFile) ImageResponse
-        +getImage(String id) Image
-    }
     class EventServiceImpl
-    class ImageServiceImpl
-    class EventRepository {
-        <<interface>>
+    class EventMapper {
+        +toEntity(EventRequest) Event
+        +toResponse(Event) EventResponse
     }
-    class ImageRepository {
+    class EventRepository {
         <<interface>>
     }
     class UserClient {
@@ -219,14 +212,40 @@ classDiagram
         +run(String[] args) void
     }
     EventController --> EventService
-    ImageController --> ImageService
     EventService <|.. EventServiceImpl
-    ImageService <|.. ImageServiceImpl
+    EventServiceImpl --> EventMapper
     EventServiceImpl --> EventRepository
     EventServiceImpl --> UserClient : is dit een organisator?
-    ImageServiceImpl --> ImageRepository
-    DataLoader --> EventRepository : voorbeeldprojecten
     EventRepository ..> Event : bewaart
+    EventRepository <-- DataLoader : voorbeeldprojecten
+```
+
+Foto's:
+
+```mermaid
+classDiagram
+    direction TB
+    class ImageController {
+        +uploadImage(String, MultipartFile) ImageResponse
+        +getImage(String id) ResponseEntity
+    }
+    class ImageService {
+        <<interface>>
+        +saveImage(MultipartFile) ImageResponse
+        +getImage(String id) ImageFile
+    }
+    class ImageServiceImpl
+    class ImageMapper {
+        +toFile(Image) ImageFile
+        +toResponse(Image) ImageResponse
+    }
+    class ImageRepository {
+        <<interface>>
+    }
+    ImageController --> ImageService
+    ImageService <|.. ImageServiceImpl
+    ImageServiceImpl --> ImageMapper
+    ImageServiceImpl --> ImageRepository
     ImageRepository ..> Image : bewaart
 ```
 
@@ -284,6 +303,10 @@ classDiagram
     class ImageResponse {
         String imageUrl
     }
+    class ImageFile {
+        String contentType
+        byte[] data
+    }
     class UserResponse {
         String email
         String role
@@ -293,6 +316,8 @@ classDiagram
     EventResponse *-- LocationDto
     EventResponse *-- ShiftResponse
 ```
+
+`ImageFile` gaat alleen van de service naar de controller, die er de foto mee terugstuurt. Het is dus geen JSON.
 
 ## 5. registration-service
 
@@ -319,6 +344,10 @@ classDiagram
         +existsByShiftIdAndVolunteerEmail(String shiftId, String volunteerEmail) boolean
         +countByShiftIdAndStatus(String shiftId, RegistrationStatus status) long
     }
+    class RegistrationMapper {
+        +toEntity(String, RegistrationRequest, EventResponse, ShiftResponse) Registration
+        +toResponse(Registration, UserResponse) RegistrationResponse
+    }
     class EventClient {
         +getEvent(String eventId) EventResponse
     }
@@ -328,6 +357,7 @@ classDiagram
     }
     RegistrationController --> RegistrationService
     RegistrationService <|.. RegistrationServiceImpl
+    RegistrationServiceImpl --> RegistrationMapper
     RegistrationServiceImpl --> RegistrationRepository
     RegistrationServiceImpl --> EventClient : bestaat de shift?
     RegistrationServiceImpl --> UserClient : wie is dit?
@@ -424,6 +454,11 @@ classDiagram
         +findByEmailIn(List~String~ emails) List~User~
         +existsByEmail(String email) boolean
     }
+    class UserMapper {
+        +toEntity(String, UserRequest) User
+        +updateEntity(User, UserRequest) void
+        +toResponse(User) UserResponse
+    }
     class DataLoader {
         +run(String[] args) void
     }
@@ -442,6 +477,7 @@ classDiagram
     }
     UserController --> UserService
     UserService <|.. UserServiceImpl
+    UserServiceImpl --> UserMapper
     UserServiceImpl --> UserRepository
     DataLoader --> UserRepository : eerste organisator
     UserRepository ..> User : bewaart
@@ -460,6 +496,14 @@ classDiagram
 | `WebClientConfig` | `config` | maakt de `WebClient`; enkel in event-service en registration-service |
 
 Services gooien `ResponseStatusException` (van Spring). We maken geen eigen exceptionklassen.
+
+### Mappers
+
+Een mapper zet een `Request` om naar een entiteit en een entiteit naar een `Response`. Alle omzettingen zitten in package `mapper`, nergens anders.
+
+- Het zijn gewone `@Component`-klassen die we zelf schrijven, zonder MapStruct. Zo zie je wat er gebeurt en kan je ze eenvoudig testen.
+- Een mapper bevat geen regels en spreekt geen repository of client aan.
+- Wat niet uit het verzoek komt, vult de service in: de id's van shiften en foto's, `role`, `status` en `createdAt`.
 
 `EventRepository` en `ImageRepository` erven van `MongoRepository`, de andere repositories van `JpaRepository`. `UserClient` en `EventClient` zitten in package `client`, `DataLoader` in `config`.
 
