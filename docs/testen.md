@@ -35,7 +35,7 @@ Unit tests eindigen op `Test`, integratietests op `IT`. Elke test volgt Arrange,
 ArchUnit controleert deze regels bij elke test. Breekt iemand of een AI een regel, dan faalt de build.
 
 1. Een controller gebruikt enkel service-interfaces en DTO's. Geen repository, client, mapper, `service.impl` of entiteit. Een enum uit `model` mag wel.
-2. In `service` staan enkel interfaces. De uitwerking staat in `service.impl`, eindigt op `ServiceImpl` en implementeert zo'n interface.
+2. In `service` staan enkel interfaces. De uitwerking staat in `service.impl`, eindigt op `ServiceImpl` en implementeert zo'n interface. Omgekeerd staat elke klasse die zo'n interface implementeert of op `ServiceImpl` eindigt, in `service.impl`.
 3. Een repository wordt enkel gebruikt door `service.impl` en `config` (voor de voorbeelddata).
 4. Een client en een mapper worden enkel gebruikt door `service.impl`.
 5. Een mapper gebruikt geen repository, client of service.

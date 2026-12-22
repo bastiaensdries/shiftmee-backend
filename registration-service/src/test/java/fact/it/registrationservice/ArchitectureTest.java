@@ -76,6 +76,24 @@ class ArchitectureTest {
                     .allowEmptyShould(true);
 
     @ArchTest
+    static final ArchRule RULE_2_SERVICE_IMPLEMENTATIONS_RESIDE_IN_SERVICE_IMPL =
+            classes()
+                    .that()
+                    .implement(resideInAPackage(SERVICE))
+                    .should()
+                    .resideInAPackage(SERVICE_IMPL)
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    static final ArchRule RULE_2_SERVICE_IMPL_NAMES_RESIDE_IN_SERVICE_IMPL =
+            classes()
+                    .that()
+                    .haveSimpleNameEndingWith("ServiceImpl")
+                    .should()
+                    .resideInAPackage(SERVICE_IMPL)
+                    .allowEmptyShould(true);
+
+    @ArchTest
     static final ArchRule RULE_3_REPOSITORY_USED_ONLY_BY_SERVICE_IMPL_AND_CONFIG =
             classes()
                     .that()
