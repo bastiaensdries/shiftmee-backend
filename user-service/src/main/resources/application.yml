@@ -1,3 +1,6 @@
+organizer:
+  email: ${ORGANIZER_EMAIL:organisator@example.com}
+
 server:
   port: 8082
 
