@@ -2,7 +2,7 @@
 
 ShiftMee is een portaal voor vrijwilligers. Een organisator maakt een project (een evenement) met shiften. Vrijwilligers stellen zich kandidaat voor een shift en de organisator keurt ze goed of weigert ze.
 
-> **Status:** in opbouw. De afspraken liggen vast, de code volgt.
+> **Status:** de basis van de backend werkt. Alle endpoints uit [docs/api.md](docs/api.md) zijn klaar, getest en bereikbaar via de gateway. De uitbreidingen volgen.
 
 Deze repo bevat de microservices en de API Gateway. De Flutter-app zit in [shiftmee-app](https://github.com/bastiaensdries/shiftmee-app).
 
@@ -49,6 +49,32 @@ Na ongeveer een minuut staan de projecten op <http://localhost:8083/events>. Enk
 | alles verwijderen, **ook de gegevens** | `docker compose down -v` |
 
 Een ander wachtwoord of een andere organisator? Kopieer `.env.example` naar `.env` en pas de waarden aan. Het wachtwoord moet je vóór de eerste start kiezen: een bestaande databank behoudt het oude.
+
+Optioneel: `npm install` (met Node.js) zet enkel de controle vóór elke commit aan. Die houdt slecht opgemaakte Java-code tegen. De services zelf hebben geen npm nodig.
+
+## Testen
+
+| Wat | Commando |
+|---|---|
+| snel, zonder Docker | `.\mvnw.cmd test` |
+| alles, met Docker Desktop | `.\mvnw.cmd verify` |
+
+GitHub Actions voert bij elke pull request de volledige controle uit. Wat we testen en welke regels gelden, staat in [docs/testen.md](docs/testen.md).
+
+## Uitbreidingen
+
+De basis van de opdracht is klaar, met een Dockerfile per service, `docker-compose.yml` en images die GitHub Actions op [Docker Hub](https://hub.docker.com/u/r1008683) publiceert. Van de uitbreidingen is er nog geen klaar. Deze komen nog, een voor een:
+
+| Uitbreiding | Nummer in de opdracht | Status |
+|---|---|---|
+| OAuth2 via Google op de gateway | 2.1 | gepland |
+| Kubernetes-manifests | 2.2 | gepland |
+| Prometheus | 2.2.1 | gepland |
+| Grafana | 2.2.1.1 | gepland |
+| ClusterIP en NodePort | 2.2.2 | gepland |
+| Rate limiting op de gateway | 2.5 | gepland |
+
+De volgorde staat in [docs/planning.md](docs/planning.md).
 
 ## Documentatie
 
