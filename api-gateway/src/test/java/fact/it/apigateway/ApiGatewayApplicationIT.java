@@ -237,6 +237,28 @@ class ApiGatewayApplicationIT {
         assertNotLoggedIn(response);
     }
 
+    @Test
+    void request_moreThanHundredPerMinute_returnsTooManyRequestsForThatUserOnly() throws Exception {
+        // Arrange
+        String token = validToken("veel-verzoeken@example.com");
+        for (int i = 0; i < 100; i++) {
+            assertThat(send("GET", "/events", token).statusCode()).isEqualTo(200);
+        }
+
+        // Act
+        HttpResponse<String> response = send("GET", "/events", token);
+        HttpResponse<String> otherUser =
+                send("GET", "/events", validToken("ander-adres@example.com"));
+
+        // Assert
+        assertThat(response.statusCode()).isEqualTo(429);
+        assertThat(response.headers().firstValue("Content-Type")).hasValue("application/json");
+        assertThat(response.body()).isEqualTo("{\"message\":\"Too many requests\"}");
+        assertThat(otherUser.statusCode()).isEqualTo(200);
+        // 100 van de eerste gebruiker en 1 van de andere: het 101e kwam niet aan.
+        assertThat(RECEIVED).hasSize(101);
+    }
+
     private static void assertNotLoggedIn(HttpResponse<String> response) {
         assertThat(response.statusCode()).isEqualTo(401);
         assertThat(response.headers().firstValue("Content-Type")).hasValue("application/json");

@@ -1,6 +1,10 @@
 server:
   port: 8083
 
+# Per e-mailadres, of per IP-adres zonder login.
+ratelimit:
+  requests-per-minute: 100
+
 spring:
   security:
     oauth2:
