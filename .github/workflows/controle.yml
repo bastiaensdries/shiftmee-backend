@@ -21,9 +21,11 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version-file: .java-version
           cache: maven
-      - name: Bouwen, testen en regels controleren
+      - name: Stijl en opmaak controleren
+        run: mvn checkstyle:check spotless:check --batch-mode
+      - name: Bouwen en testen (mvn verify)
         run: bash ./mvnw --batch-mode verify
       - name: Testrapporten bewaren
         if: always()

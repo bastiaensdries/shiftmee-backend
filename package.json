@@ -1,0 +1,13 @@
+{
+  "name": "shiftmee-backend-tools",
+  "private": true,
+  "description": "Enkel hulpmiddelen voor ontwikkelaars. De services zelf gebruiken Maven.",
+  "scripts": {
+    "prepare": "lefthook install",
+    "readiness": "agent-readiness --no-web ."
+  },
+  "devDependencies": {
+    "@kodus/agent-readiness": "0.1.3",
+    "lefthook": "2.3.3"
+  }
+}
