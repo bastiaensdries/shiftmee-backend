@@ -1,0 +1,7 @@
+# Controleert vóór elke commit de opmaak, enkel als er Java-bestanden in de commit zitten.
+# Herstellen: ./mvnw spotless:apply (in PowerShell: .\mvnw.cmd spotless:apply)
+pre-commit:
+  commands:
+    spotless:
+      glob: "*.java"
+      run: sh ./mvnw --quiet --batch-mode spotless:check

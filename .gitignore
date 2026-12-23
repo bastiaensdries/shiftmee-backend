@@ -12,3 +12,6 @@ target/
 # Systeem
 .DS_Store
 Thumbs.db
+
+# Hulpmiddelen van npm
+node_modules/
