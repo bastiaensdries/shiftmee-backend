@@ -92,6 +92,7 @@ services:
       EVENT_SERVICE_BASEURL: event-service:8080
       REGISTRATION_SERVICE_BASEURL: registration-service:8081
       USER_SERVICE_BASEURL: user-service:8082
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-1035240922098-qopb97hq9j3ni42t2gdos5dsbhhcib1o.apps.googleusercontent.com}
     ports:
       - "8083:8083"
     depends_on:
