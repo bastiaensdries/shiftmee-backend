@@ -511,12 +511,14 @@ Een mapper zet een `Request` om naar een entiteit en een entiteit naar een `Resp
 
 Package `fact.it.apigateway`
 
-De routes staan in `application.yml`, niet in Java. Klassen komen er pas bij OAuth2 (fase 5):
+De routes staan in `application.yml`, niet in Java. De klassen regelen de login en het aantal verzoeken:
 
 | Klasse | Package | Taak |
 |---|---|---|
-| `SecurityConfig` | `config` | bepaalt welke endpoints open zijn: `GET /events` en `GET /images/**` |
-| `UserEmailFilter` | `filter` | verwijdert een meegestuurde `X-User-Email` en vult ze in vanuit het Google-token |
+| `SecurityConfig` | `config` | bepaalt welke endpoints open zijn (`GET /events` en `GET /images/**`), controleert het Google-token en geeft 401 in onze vorm |
+| `UserEmailFilter` | `filter` | verwijdert een meegestuurde `X-User-Email` en vult ze in vanuit het Google-token, enkel als het e-mailadres bevestigd is |
+| `RateLimitFilter` | `filter` | na `UserEmailFilter`: telt de verzoeken per gebruiker, of zonder login per IP-adres, en geeft 429 als het er te veel zijn |
+| `ErrorResponseWriter` | `exception` | schrijft `{ "message": "..." }` met de juiste statuscode, voor 401 en 429 |
 
 ## 9. App (Flutter)
 

@@ -1,6 +1,6 @@
 # Planning
 
-Bijgewerkt op 22 december 2026. Een taak staat als bestand in `docs/taken` of als GitHub-issue. "Vrij" betekent: nog niemand is eraan begonnen. Laat het weten voor je start.
+Bijgewerkt op 23 december 2026. Een taak staat als bestand in `docs/taken` of als GitHub-issue. "Vrij" betekent: nog niemand is eraan begonnen. Laat het weten voor je start.
 
 ## Verder werken
 
@@ -12,10 +12,10 @@ Bijgewerkt op 22 december 2026. Een taak staat als bestand in `docs/taken` of al
 2. Start de backend zoals in de README. Vanuit een Android-emulator is het adres `http://10.0.2.2:8083`.
 3. Typ in Claude Code, in shiftmee-app: `/start-taak docs/taken/01-flutter-project.md`
 
-Zolang OAuth2 er niet is, kies je zelf wie je bent met de header `X-User-Email`:
+Je bent wie je bij Google bent. Hoe je inlogt met Postman, staat in de [README](../README.md#inloggen-met-postman):
 
-- **Organisator:** `organisator@example.com` bestaat al.
-- **Vrijwilliger:** neem een ander adres en maak eerst een profiel met `POST /users`.
+- **Organisator:** zet je Google-adres als `ORGANIZER_EMAIL` in `.env`, vóór dat adres een profiel maakt.
+- **Vrijwilliger:** log in met een ander Google-account en maak eerst een profiel met `POST /users`.
 
 Bij de eerste start staan er twee projecten met een foto klaar. "Inschrijvingen" van de Buurtloop heeft maar 1 plaats: handig om `Shift is full` te tonen.
 
@@ -52,13 +52,15 @@ De app hoeft niet meer met voorbeelddata te werken: de echte backend is er.
 - [x] `docker-compose.yml` met alle services en databanken
 - [x] GitHub Actions bouwt en publiceert de containers op [Docker Hub](https://hub.docker.com/u/r1008683)
 - [ ] Integratietests nakijken
-- [ ] README afwerken
-- [ ] Agent Readiness minstens L2: `npx @kodus/agent-readiness .`
+- [x] README afwerken
+- [x] Backend: Agent Readiness minstens L2, de backend haalt niveau 3 ([taak 08](taken/08-agent-readiness.md))
+- [ ] App: Agent Readiness minstens L2: `npx @kodus/agent-readiness .`
 
 ## Fase 5 – Uitbreidingen (een voor een)
 
-- [ ] OAuth2 via Google, ook in de app. Dries bereidt dit voor in Google Cloud.
-- [ ] Rate limiting
+- [x] OAuth2 via Google op de gateway ([taak 09](taken/09-oauth2.md))
+- [x] Rate limiting op de gateway ([taak 09](taken/09-oauth2.md))
+- [ ] Google-login in de app
 - [ ] Kubernetes met ClusterIP en NodePort
 - [ ] Prometheus, met screenshots
 - [ ] Grafana

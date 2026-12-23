@@ -2,7 +2,7 @@
 
 ShiftMee is een portaal voor vrijwilligers. Een organisator maakt een project (een evenement) met shiften. Vrijwilligers stellen zich kandidaat voor een shift en de organisator keurt ze goed of weigert ze.
 
-> **Status:** de basis van de backend werkt. Alle endpoints uit [docs/api.md](docs/api.md) zijn klaar, getest en bereikbaar via de gateway. De uitbreidingen volgen.
+> **Status:** de basis van de backend werkt. Alle endpoints uit [docs/api.md](docs/api.md) zijn klaar, getest en bereikbaar via de gateway. Inloggen met Google en rate limiting zijn klaar, de andere uitbreidingen volgen.
 
 Deze repo bevat de microservices en de API Gateway. De Flutter-app zit in [shiftmee-app](https://github.com/bastiaensdries/shiftmee-app).
 
@@ -18,6 +18,8 @@ Deze repo bevat de microservices en de API Gateway. De Flutter-app zit in [shift
 ```mermaid
 flowchart TD
     app[Flutter-app] --> gw[api-gateway :8083]
+    app -->|inloggen| google[Google]
+    gw -->|is dit token echt?| google
     gw --> ev[event-service :8080]
     gw --> reg[registration-service :8081]
     gw --> us[user-service :8082]
@@ -52,6 +54,23 @@ Een ander wachtwoord of een andere organisator? Kopieer `.env.example` naar `.en
 
 Optioneel: `npm install` (met Node.js) zet enkel de controle vóór elke commit aan. Die houdt slecht opgemaakte Java-code tegen. De services zelf hebben geen npm nodig.
 
+## Inloggen met Postman
+
+De projecten en foto's bekijken kan zonder login. Voor al de rest stuur je een token van Google mee. Kies in Postman **Authorization > OAuth 2.0**, vink **Authorize using browser** aan en vul in:
+
+| Veld | Waarde |
+|---|---|
+| Auth URL | `https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account` |
+| Access Token URL | `https://oauth2.googleapis.com/token` |
+| Client ID | `1035240922098-qopb97hq9j3ni42t2gdos5dsbhhcib1o.apps.googleusercontent.com` |
+| Client Secret | vraag ze aan Dries, zet ze nooit in de repo |
+| Scope | `openid profile email` |
+| Use Token Type | ID token |
+
+Een token is ongeveer een uur geldig. Krijg je daarna 401, haal dan een nieuw op.
+
+De eerste organisator kies je met `ORGANIZER_EMAIL` in `.env`. Doe dat vóór dat adres een profiel maakt, want een nieuw profiel is altijd vrijwilliger.
+
 ## Testen
 
 | Wat | Commando |
@@ -63,16 +82,16 @@ GitHub Actions voert bij elke pull request de volledige controle uit. Wat we tes
 
 ## Uitbreidingen
 
-De basis van de opdracht is klaar, met een Dockerfile per service, `docker-compose.yml` en images die GitHub Actions op [Docker Hub](https://hub.docker.com/u/r1008683) publiceert. Van de uitbreidingen is er nog geen klaar. Deze komen nog, een voor een:
+De basis van de opdracht is klaar, met een Dockerfile per service, `docker-compose.yml` en images die GitHub Actions op [Docker Hub](https://hub.docker.com/u/r1008683) publiceert. Van de uitbreidingen zijn OAuth2 en rate limiting klaar. De andere komen nog, een voor een:
 
 | Uitbreiding | Nummer in de opdracht | Status |
 |---|---|---|
-| OAuth2 via Google op de gateway | 2.1 | gepland |
+| OAuth2 via Google op de gateway | 2.1 | klaar |
 | Kubernetes-manifests | 2.2 | gepland |
 | Prometheus | 2.2.1 | gepland |
 | Grafana | 2.2.1.1 | gepland |
 | ClusterIP en NodePort | 2.2.2 | gepland |
-| Rate limiting op de gateway | 2.5 | gepland |
+| Rate limiting op de gateway | 2.5 | klaar |
 
 De volgorde staat in [docs/planning.md](docs/planning.md).
 

@@ -24,12 +24,13 @@ Alleen tussen services, niet via de gateway:
 
 ## Wie is de gebruiker?
 
-De services lezen het e-mailadres uit de header `X-User-Email`.
+1. De app of Postman logt in bij Google en stuurt bij elk verzoek `Authorization: Bearer <id_token>`.
+2. De gateway controleert het token, verwijdert een meegestuurde `X-User-Email` en vult die zelf in met het e-mailadres uit het token.
+3. De services lezen het e-mailadres uit de header `X-User-Email`.
 
-- **Vóór OAuth2:** Postman en de app sturen deze header zelf mee, met een testadres. Dit is niet veilig en alleen voor ontwikkeling.
-- **Na OAuth2:** de app stuurt `Authorization: Bearer <id_token>`. De gateway controleert het token, verwijdert een meegestuurde `X-User-Email` en vult die zelf in vanuit het token.
+Enkel `GET /events` en `GET /images/{id}` werken zonder token. Een ongeldig of vervallen token geeft altijd 401, ook op die twee. Stuur dan geen token mee of log opnieuw in.
 
-De services veranderen daardoor niet. Ze sturen de header door als ze een andere service aanspreken. De rol komt altijd uit de user-service.
+De services sturen de header door als ze een andere service aanspreken. De rol komt altijd uit de user-service.
 
 ## Afspraken
 
@@ -47,6 +48,7 @@ De services veranderen daardoor niet. Ze sturen de header door als ze een andere
 | 403 | geen organisator |
 | 404 | niet gevonden |
 | 409 | kan niet: shift vol, al kandidaat of profiel bestaat al |
+| 429 | `Too many requests`: meer dan 100 verzoeken per minuut, per gebruiker of zonder login per IP-adres |
 | 503 | een andere service is niet bereikbaar of geeft een fout |
 
 ## Events

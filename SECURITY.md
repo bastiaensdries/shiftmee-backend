@@ -12,8 +12,8 @@ Wachtwoorden, sleutels en `.env` staan nooit in de repo. Ze komen uit omgevingsv
 
 Staat er toch een geheim in een commit? Maak het meteen ongeldig en kies een nieuw. Verwijderen uit de code volstaat niet, want het blijft in de geschiedenis staan.
 
-## Bekende beperking: `X-User-Email`
+## Wie is de gebruiker?
 
-De services herkennen de gebruiker aan de header `X-User-Email`. Zolang OAuth2 er niet is, kiest de afzender die zelf en kan iedereen zich dus als iemand anders voordoen. Gebruik deze versie daarom enkel voor ontwikkeling, met testadressen.
+De gateway controleert het token van Google, verwijdert een meegestuurde `X-User-Email` en vult die zelf in. Je kan je via de gateway dus niet als iemand anders voordoen. Zie [docs/api.md](docs/api.md).
 
-De header is pas veilig met OAuth2: dan controleert de gateway het token, verwijdert ze een meegestuurde `X-User-Email` en vult ze die zelf in. Zie [docs/api.md](docs/api.md).
+De services zelf vertrouwen de header `X-User-Email` en controleren geen token. Daarom mag enkel de gateway van buiten bereikbaar zijn: geef de services in `docker-compose.yml` nooit `ports`.

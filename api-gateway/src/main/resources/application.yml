@@ -1,7 +1,20 @@
 server:
   port: 8083
 
+# Per e-mailadres, of per IP-adres zonder login.
+ratelimit:
+  requests-per-minute: 100
+
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # De gateway controleert enkel tokens van Google en logt zelf niemand in.
+          issuer-uri: https://accounts.google.com
+          jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+          # Onze Client ID is niet geheim. Een token voor een andere app is ongeldig.
+          audiences: ${GOOGLE_CLIENT_ID:1035240922098-qopb97hq9j3ni42t2gdos5dsbhhcib1o.apps.googleusercontent.com}
   cloud:
     gateway:
       server:
