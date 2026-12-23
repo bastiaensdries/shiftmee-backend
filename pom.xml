@@ -30,7 +30,7 @@
         <!-- Op Java 17 laat Spotless google-java-format hoogstens tot 1.28.0 toe. -->
         <google-java-format.version>1.28.0</google-java-format.version>
         <!-- Checkstyle 13 en hoger vraagt Java 21. -->
-        <checkstyle.version>12.3.1</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
         <jacoco.version>0.8.16</jacoco.version>
         <!-- Leeg, JaCoCo vult dit in voor de unit tests. -->
