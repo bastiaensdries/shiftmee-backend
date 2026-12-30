@@ -1,0 +1,78 @@
+# WAT DOET DIT BESTAND?
+# Het zet de MongoDB-databank van de event-service klaar, zoals "event-db" in
+# docker-compose.yml. Hierin staan de projecten, de shiften en alle foto's.
+# Zelfde opbouw als user-db.yaml: schijf, container en vaste naam. Daar staat uitleg bij elke
+# regel, hier enkel bij wat anders is.
+
+# ---------- 1. De schijf ----------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: event-data
+  namespace: shiftmee
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# ---------- 2. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-db
+  namespace: shiftmee
+spec:
+  replicas: 1
+  # Eerst de oude pod stoppen: twee databanken mogen nooit dezelfde schijf gebruiken.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: event-db
+  template:
+    metadata:
+      labels:
+        app: event-db
+    spec:
+      containers:
+        # Geen env: deze MongoDB heeft geen wachtwoord, net zoals in Compose. Ze is enkel
+        # binnen Kubernetes bereikbaar.
+        - name: mongo
+          image: mongo:8
+          ports:
+            - containerPort: 27017
+          volumeMounts:
+            - name: data
+              # In deze map bewaart MongoDB zijn gegevens.
+              mountPath: /data/db
+          # Zelfde controle als de healthcheck in docker-compose.yml.
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - db.adminCommand('ping')
+            periodSeconds: 10
+            # Ruimer dan bij MySQL: mongosh heeft zelf even nodig om te starten.
+            timeoutSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: event-data
+---
+# ---------- 3. De vaste naam ----------
+apiVersion: v1
+kind: Service
+metadata:
+  # De event-service bereikt de databank op event-db:27017.
+  name: event-db
+  namespace: shiftmee
+spec:
+  type: ClusterIP
+  selector:
+    app: event-db
+  ports:
+    - port: 27017

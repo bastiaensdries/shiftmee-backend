@@ -1,0 +1,124 @@
+# WAT DOET DIT BESTAND?
+# Het zet de MySQL-databank van de user-service klaar, zoals "user-db" in docker-compose.yml.
+# Er staan drie objecten in, gescheiden door ---
+#   1. PersistentVolumeClaim: de schijf waarop de gegevens staan
+#   2. Deployment:            de container met MySQL, en de bewaking ervan
+#   3. Service:               de vaste naam waarmee andere pods de databank vinden
+
+# ---------- 1. De schijf ----------
+# Een pod is tijdelijk: verdwijnt hij, dan verdwijnt ook alles wat erin staat. Daarom staan de
+# gegevens op een aparte schijf. In Compose is dat het volume "user-data".
+apiVersion: v1
+# Een "claim" is een aanvraag: wij vragen schijfruimte, Kubernetes zoekt of maakt ze.
+kind: PersistentVolumeClaim
+metadata:
+  # De Deployment hieronder verwijst naar deze naam.
+  name: user-data
+  namespace: shiftmee
+# spec = de gewenste toestand: zo willen we het hebben.
+spec:
+  # ReadWriteOnce: lezen en schrijven, vanaf één node (computer) tegelijk.
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # Hoeveel ruimte we vragen: 1 gibibyte.
+      storage: 1Gi
+---
+# ---------- 2. De container ----------
+# Een Deployment houdt pods draaiend. Stopt er een, dan maakt ze een nieuwe.
+# Deployments zitten in de groep "apps", daarom apps/v1 en niet v1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-db
+  namespace: shiftmee
+spec:
+  # Hoeveel pods er moeten draaien. Voor een databank is dat er altijd één.
+  replicas: 1
+  # Wat gebeurt er bij een wijziging? Recreate: eerst de oude pod stoppen, dan pas de nieuwe
+  # starten. Twee databanken mogen nooit dezelfde schijf gebruiken.
+  strategy:
+    type: Recreate
+  # Welke pods horen bij deze Deployment? Alle pods met het label app: user-db.
+  selector:
+    matchLabels:
+      app: user-db
+  # Het model voor elke pod die de Deployment maakt.
+  template:
+    metadata:
+      # Een label is een etiket op de pod. Dit moet hetzelfde zijn als in matchLabels hierboven.
+      labels:
+        app: user-db
+    # Wat er in de pod zit.
+    spec:
+      containers:
+        # De naam van de container binnen de pod. Vrij te kiezen.
+        - name: mysql
+          # De image van Docker Hub, dezelfde als in docker-compose.yml.
+          image: mysql:8.4
+          # Omgevingsvariabelen, zoals "environment" in Compose.
+          env:
+            # Het wachtwoord van de gebruiker root. De waarde komt uit het Secret "mysql".
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  # De naam van het Secret (01-mysql-secret.yaml).
+                  name: mysql
+                  # Welke sleutel uit dat Secret.
+                  key: MYSQL_DB_PASSWORD
+            # MySQL maakt deze lege databank bij de allereerste start.
+            - name: MYSQL_DATABASE
+              value: userdb
+          # De poort waarop MySQL luistert. Dit is enkel informatie en zet niets open.
+          ports:
+            - containerPort: 3306
+          # Koppelt de schijf aan een map in de container.
+          volumeMounts:
+            # Verwijst naar de naam onder "volumes" onderaan dit object.
+            - name: data
+              # In deze map bewaart MySQL al zijn gegevens.
+              mountPath: /var/lib/mysql
+          # Is MySQL klaar voor gebruik? Zolang dit niet lukt, blijft de pod op 0/1 staan en
+          # stuurt de Service er geen verkeer naartoe.
+          # Zelfde controle als de healthcheck in docker-compose.yml.
+          readinessProbe:
+            # Voert een commando uit in de container. Geen fout betekent: klaar.
+            exec:
+              command:
+                # sh -c voert de volgende regel uit als een gewoon commando in Linux. Dat is
+                # nodig om $MYSQL_ROOT_PASSWORD te vervangen door de echte waarde.
+                - sh
+                - -c
+                # Aanmelden en de eenvoudigste vraag stellen die er bestaat.
+                - mysql -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e 'SELECT 1'
+            # Controleer elke 10 seconden.
+            periodSeconds: 10
+            # Geen antwoord binnen 5 seconden telt als mislukt.
+            timeoutSeconds: 5
+      # Welke schijven de pod kan gebruiken.
+      volumes:
+        # Een naam binnen deze pod. volumeMounts hierboven gebruikt hem.
+        - name: data
+          persistentVolumeClaim:
+            # De schijf uit deel 1.
+            claimName: user-data
+---
+# ---------- 3. De vaste naam ----------
+# Elke nieuwe pod krijgt een ander IP-adres. Een Service heeft een vaste naam en een vast adres,
+# en stuurt het verkeer door naar de juiste pod.
+apiVersion: v1
+kind: Service
+metadata:
+  # Deze naam is ook het adres: andere pods bereiken de databank op user-db:3306.
+  name: user-db
+  namespace: shiftmee
+spec:
+  # ClusterIP: enkel bereikbaar binnen Kubernetes, niet vanaf je computer of van buiten.
+  type: ClusterIP
+  # Stuur verkeer naar alle pods met dit label. Zo vindt de Service de pod uit deel 2.
+  selector:
+    app: user-db
+  ports:
+    # De poort van de Service. De pod luistert op dezelfde poort, dus één regel volstaat.
+    - port: 3306

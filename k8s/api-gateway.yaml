@@ -1,0 +1,75 @@
+# WAT DOET DIT BESTAND?
+# Het start de api-gateway: de voordeur van de backend. Alles van buiten komt hier binnen.
+# Er staan twee objecten in, gescheiden door ---
+#   1. Deployment: de container met de gateway
+#   2. Service:    NodePort, en dus als enige bereikbaar van buiten Kubernetes
+
+# ---------- 1. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: shiftmee
+spec:
+  # Hou dit op 1: de teller van rate limiting staat in het geheugen. Met twee gateways telt
+  # elk apart, en kan iemand dubbel zoveel verzoeken sturen.
+  replicas: 1
+  # Welke pods horen bij deze Deployment? Alle pods met dit label.
+  selector:
+    matchLabels:
+      app: api-gateway
+  # Het model voor elke pod.
+  template:
+    metadata:
+      # Moet hetzelfde zijn als in matchLabels hierboven.
+      labels:
+        app: api-gateway
+    spec:
+      # Geen initContainer: de gateway heeft geen databank en start ook als de services er
+      # nog niet zijn.
+      containers:
+        - name: api-gateway
+          # Onze eigen image van Docker Hub.
+          image: r1008683/shiftmee-api-gateway:latest
+          # Kijk bij elke start of er op Docker Hub een nieuwere versie staat.
+          imagePullPolicy: Always
+          env:
+            # Belgische tijd, zoals in elke service.
+            - name: TZ
+              value: Europe/Brussels
+            # Waar staan de drie services? Telkens de naam en de poort van hun Service.
+            - name: EVENT_SERVICE_BASEURL
+              value: event-service:8080
+            - name: REGISTRATION_SERVICE_BASEURL
+              value: registration-service:8081
+            - name: USER_SERVICE_BASEURL
+              value: user-service:8082
+            # GOOGLE_CLIENT_ID staat hier niet: de juiste waarde zit al in application.yml.
+          # De poort waarop de gateway luistert. Enkel informatie, dit zet niets open.
+          ports:
+            - containerPort: 8083
+          # Is de gateway klaar? Kijk elke 5 seconden of poort 8083 antwoordt.
+          readinessProbe:
+            tcpSocket:
+              port: 8083
+            periodSeconds: 5
+---
+# ---------- 2. De toegang van buiten ----------
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: shiftmee
+spec:
+  # NodePort: zet een poort open op de node, en dat is hier je eigen computer.
+  # Dit is de enige Service met NodePort. Alle andere hebben ClusterIP.
+  type: NodePort
+  # Stuur verkeer naar de pods met dit label.
+  selector:
+    app: api-gateway
+  ports:
+    # De poort binnen Kubernetes.
+    - port: 8083
+      # De poort van buiten: http://localhost:30083. Een NodePort ligt standaard tussen
+      # 30000 en 32767, dus 8083 kan hier niet.
+      nodePort: 30083

@@ -1,0 +1,14 @@
+# WAT DOET DIT BESTAND?
+# Het maakt een namespace: een eigen ruimte binnen Kubernetes, zoals een map op je computer.
+# Alles van ShiftMee zit daarin, apart van de onderdelen van Kubernetes zelf.
+# De 00 in de bestandsnaam zorgt dat dit als eerste wordt uitgevoerd: kubectl leest de
+# bestanden alfabetisch, en de rest kan pas in de namespace als die bestaat.
+
+# De versie van de Kubernetes-taal voor dit soort object. Basisobjecten gebruiken v1.
+apiVersion: v1
+# Het soort object dat we maken.
+kind: Namespace
+# Gegevens over het object zelf, zoals de naam.
+metadata:
+  # De naam. Die gebruik je in elk commando: kubectl ... -n shiftmee
+  name: shiftmee
