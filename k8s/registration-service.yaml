@@ -1,0 +1,72 @@
+# WAT DOET DIT BESTAND?
+# Het start de registration-service, zoals "registration-service" in docker-compose.yml: de
+# kandidaturen.
+# Zelfde opbouw als user-service.yaml: container en vaste naam. Daar staat uitleg bij elke
+# regel, hier enkel bij wat anders is.
+
+# ---------- 1. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registration-service
+  namespace: shiftmee
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: registration-service
+  template:
+    metadata:
+      labels:
+        app: registration-service
+    spec:
+      # Wacht tot de databank klaar is.
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z -w 2 registration-db 3306; do echo waiting; sleep 2; done
+      containers:
+        - name: registration-service
+          image: r1008683/shiftmee-registration-service:latest
+          imagePullPolicy: Always
+          env:
+            - name: TZ
+              value: Europe/Brussels
+            - name: MYSQL_DB_HOST
+              value: registration-db
+            - name: MYSQL_DB_PORT
+              value: "3306"
+            - name: MYSQL_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql
+                  key: MYSQL_DB_PASSWORD
+            # Deze service spreekt de twee andere aan: bestaat de shift, en wie is dit?
+            - name: EVENT_SERVICE_BASEURL
+              value: event-service:8080
+            - name: USER_SERVICE_BASEURL
+              value: user-service:8082
+          ports:
+            - containerPort: 8081
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            periodSeconds: 5
+---
+# ---------- 2. De vaste naam ----------
+apiVersion: v1
+kind: Service
+metadata:
+  name: registration-service
+  namespace: shiftmee
+spec:
+  # ClusterIP: enkel bereikbaar binnen Kubernetes. Anders kan iemand de gateway omzeilen
+  # en zelf een X-User-Email kiezen.
+  type: ClusterIP
+  selector:
+    app: registration-service
+  ports:
+    - port: 8081

@@ -1,0 +1,68 @@
+# WAT DOET DIT BESTAND?
+# Het start de event-service, zoals "event-service" in docker-compose.yml: projecten, shiften
+# en foto's.
+# Zelfde opbouw als user-service.yaml: container en vaste naam. Daar staat uitleg bij elke
+# regel, hier enkel bij wat anders is.
+
+# ---------- 1. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: event-service
+  namespace: shiftmee
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: event-service
+  template:
+    metadata:
+      labels:
+        app: event-service
+    spec:
+      # Wacht tot MongoDB klaar is. Bij de eerste start zet de service er de twee
+      # voorbeeldprojecten in.
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - until nc -z -w 2 event-db 27017; do echo waiting; sleep 2; done
+      containers:
+        - name: event-service
+          image: r1008683/shiftmee-event-service:latest
+          imagePullPolicy: Always
+          env:
+            # Hier extra belangrijk: MongoDB bewaart in UTC. Zonder de Belgische tijdzone
+            # verschuiven de uren van de shiften en de datums van de projecten.
+            - name: TZ
+              value: Europe/Brussels
+            - name: MONGODB_HOST
+              value: event-db
+            - name: MONGODB_PORT
+              value: "27017"
+            # Om te vragen of iemand organisator is.
+            - name: USER_SERVICE_BASEURL
+              value: user-service:8082
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 5
+---
+# ---------- 2. De vaste naam ----------
+apiVersion: v1
+kind: Service
+metadata:
+  name: event-service
+  namespace: shiftmee
+spec:
+  # ClusterIP: enkel bereikbaar binnen Kubernetes. Anders kan iemand de gateway omzeilen
+  # en zelf een X-User-Email kiezen.
+  type: ClusterIP
+  selector:
+    app: event-service
+  ports:
+    - port: 8080

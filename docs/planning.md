@@ -1,6 +1,6 @@
 # Planning
 
-Bijgewerkt op 23 december 2026. Een taak staat als bestand in `docs/taken` of als GitHub-issue. "Vrij" betekent: nog niemand is eraan begonnen. Laat het weten voor je start.
+Bijgewerkt op 30 december 2026. Een taak staat als bestand in `docs/taken` of als GitHub-issue. "Vrij" betekent: nog niemand is eraan begonnen. Laat het weten voor je start.
 
 ## Verder werken
 
@@ -61,7 +61,7 @@ De app hoeft niet meer met voorbeelddata te werken: de echte backend is er.
 - [x] OAuth2 via Google op de gateway ([taak 09](taken/09-oauth2.md))
 - [x] Rate limiting op de gateway ([taak 09](taken/09-oauth2.md))
 - [ ] Google-login in de app
-- [ ] Kubernetes met ClusterIP en NodePort
+- [x] Kubernetes met ClusterIP en NodePort ([taak 10](taken/10-kubernetes.md))
 - [ ] Prometheus, met screenshots
 - [ ] Grafana
 

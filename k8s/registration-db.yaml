@@ -1,0 +1,85 @@
+# WAT DOET DIT BESTAND?
+# Het zet de MySQL-databank van de registration-service klaar, zoals "registration-db" in
+# docker-compose.yml. Hierin staan de kandidaturen.
+# Zelfde opbouw als user-db.yaml: schijf, container en vaste naam. Daar staat uitleg bij elke
+# regel.
+# Elke service heeft een eigen databank. Zo hangen de services niet van elkaars tabellen af.
+
+# ---------- 1. De schijf ----------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: registration-data
+  namespace: shiftmee
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# ---------- 2. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registration-db
+  namespace: shiftmee
+spec:
+  replicas: 1
+  # Eerst de oude pod stoppen: twee databanken mogen nooit dezelfde schijf gebruiken.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: registration-db
+  template:
+    metadata:
+      labels:
+        app: registration-db
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          env:
+            # Hetzelfde Secret als bij de andere MySQL-databank.
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql
+                  key: MYSQL_DB_PASSWORD
+            # MySQL maakt deze lege databank bij de allereerste start.
+            - name: MYSQL_DATABASE
+              value: registrationdb
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/mysql
+          # Zelfde controle als de healthcheck in docker-compose.yml.
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - mysql -h 127.0.0.1 -uroot -p"$MYSQL_ROOT_PASSWORD" -e 'SELECT 1'
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: registration-data
+---
+# ---------- 3. De vaste naam ----------
+apiVersion: v1
+kind: Service
+metadata:
+  # De registration-service bereikt de databank op registration-db:3306. Dat is dezelfde poort als bij
+  # de andere MySQL, en dat mag: elke Service heeft een eigen adres.
+  name: registration-db
+  namespace: shiftmee
+spec:
+  type: ClusterIP
+  selector:
+    app: registration-db
+  ports:
+    - port: 3306

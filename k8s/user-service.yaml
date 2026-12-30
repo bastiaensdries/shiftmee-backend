@@ -1,0 +1,96 @@
+# WAT DOET DIT BESTAND?
+# Het start de user-service, zoals "user-service" in docker-compose.yml.
+# Er staan twee objecten in, gescheiden door ---
+#   1. Deployment: de container met onze Spring Boot-service
+#   2. Service:    de vaste naam waarmee de andere services hem vinden
+# Een schijf is niet nodig: de service bewaart zelf niets, dat doet de databank.
+
+# ---------- 1. De container ----------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: user-service
+  namespace: shiftmee
+spec:
+  # Er draait altijd één pod.
+  replicas: 1
+  # Welke pods horen bij deze Deployment? Alle pods met dit label.
+  selector:
+    matchLabels:
+      app: user-service
+  # Het model voor elke pod.
+  template:
+    metadata:
+      # Moet hetzelfde zijn als in matchLabels hierboven.
+      labels:
+        app: user-service
+    spec:
+      # Een initContainer draait eerst en moet klaar zijn voor de echte container start.
+      # Hier wacht hij op de databank, zoals depends_on in docker-compose.yml. Zonder dit
+      # crasht de service enkele keren tot MySQL klaar is.
+      initContainers:
+        - name: wait-for-db
+          # busybox is een heel kleine image met enkele Linux-commando's.
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            # nc -z kijkt of poort 3306 van user-db antwoordt, en wacht hoogstens 2 seconden.
+            # Lukt dat niet, dan 2 seconden pauze en opnieuw proberen.
+            - until nc -z -w 2 user-db 3306; do echo waiting; sleep 2; done
+      containers:
+        - name: user-service
+          # Onze eigen image. GitHub Actions zet ze op Docker Hub na elke wijziging op main.
+          image: r1008683/shiftmee-user-service:latest
+          # Kijk bij elke start of er op Docker Hub een nieuwere versie staat.
+          imagePullPolicy: Always
+          env:
+            # Belgische tijd. Zonder dit rekent Java in UTC en verschuiven uren en datums.
+            - name: TZ
+              value: Europe/Brussels
+            # Waar staat de databank? user-db is de naam van de Service in user-db.yaml.
+            - name: MYSQL_DB_HOST
+              value: user-db
+            # Met aanhalingstekens: een omgevingsvariabele moet tekst zijn, geen getal.
+            - name: MYSQL_DB_PORT
+              value: "3306"
+            # Hetzelfde wachtwoord als de databank, uit hetzelfde Secret.
+            - name: MYSQL_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql
+                  key: MYSQL_DB_PASSWORD
+            # Het adres van de eerste organisator. Dit Secret staat niet in de repo, je maakt
+            # het met een commando uit .env.
+            - name: ORGANIZER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: organizer
+                  key: ORGANIZER_EMAIL
+                  # Bestaat het Secret niet, start dan toch. Dan geldt organisator@example.com.
+                  optional: true
+          # De poort waarop de service luistert. Enkel informatie, dit zet niets open.
+          ports:
+            - containerPort: 8082
+          # Is de service klaar? Kijk elke 5 seconden of poort 8082 antwoordt.
+          readinessProbe:
+            tcpSocket:
+              port: 8082
+            periodSeconds: 5
+---
+# ---------- 2. De vaste naam ----------
+apiVersion: v1
+kind: Service
+metadata:
+  # Andere pods bereiken deze service op user-service:8082.
+  name: user-service
+  namespace: shiftmee
+spec:
+  # ClusterIP: enkel bereikbaar binnen Kubernetes. Anders kan iemand de gateway omzeilen
+  # en zelf een X-User-Email kiezen.
+  type: ClusterIP
+  # Stuur verkeer naar de pods met dit label.
+  selector:
+    app: user-service
+  ports:
+    - port: 8082
