@@ -15,3 +15,12 @@ eventservice:
 
 userservice:
   baseurl: ${USER_SERVICE_BASEURL:localhost:8082}
+
+# De cijfers voor Prometheus staan op een aparte poort, die van buiten niet bereikbaar is.
+management:
+  server:
+    port: 9081
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

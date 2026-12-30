@@ -59,3 +59,13 @@ spring:
               predicates:
                 - Path=/users/me
                 - Method=GET,PUT
+
+# De cijfers voor Prometheus staan op een aparte poort, die van buiten niet bereikbaar is.
+# Zet 9083 nooit open naar buiten: SecurityConfig vraagt daar geen login.
+management:
+  server:
+    port: 9083
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus

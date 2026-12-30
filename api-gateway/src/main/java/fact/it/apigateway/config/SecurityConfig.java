@@ -1,6 +1,7 @@
 package fact.it.apigateway.config;
 
 import fact.it.apigateway.exception.ErrorResponseWriter;
+import org.springframework.boot.security.autoconfigure.actuate.web.reactive.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -29,6 +30,10 @@ public class SecurityConfig {
                 .authorizeExchange(
                         authorize ->
                                 authorize
+                                        // Prometheus heeft geen token. Dit geldt enkel op poort
+                                        // 9083, op 8083 blijft /actuator gesloten.
+                                        .matchers(EndpointRequest.toAnyEndpoint())
+                                        .permitAll()
                                         .pathMatchers(HttpMethod.GET, "/events", "/images/**")
                                         .permitAll()
                                         .anyExchange()
