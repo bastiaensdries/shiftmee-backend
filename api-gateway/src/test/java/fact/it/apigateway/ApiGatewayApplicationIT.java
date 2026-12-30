@@ -33,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -42,7 +43,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = WebEnvironment.RANDOM_PORT,
+        properties = "management.server.port=0")
 class ApiGatewayApplicationIT {
 
     private static final String EMAIL = "vrijwilliger@example.com";
@@ -67,6 +70,9 @@ class ApiGatewayApplicationIT {
 
     @Value("${local.server.port}")
     private int port;
+
+    @Value("${local.management.port}")
+    private int managementPort;
 
     @DynamicPropertySource
     static void serviceAddresses(DynamicPropertyRegistry registry) {
@@ -257,6 +263,31 @@ class ApiGatewayApplicationIT {
         assertThat(otherUser.statusCode()).isEqualTo(200);
         // 100 van de eerste gebruiker en 1 van de andere: het 101e kwam niet aan.
         assertThat(RECEIVED).hasSize(101);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"/actuator", "/actuator/health", "/actuator/prometheus"})
+    void request_actuatorOnPublicPort_returnsUnauthorized(String path) throws Exception {
+        // Act
+        HttpResponse<String> response = send("GET", path, null);
+
+        // Assert
+        assertNotLoggedIn(response);
+    }
+
+    @Test
+    void request_actuatorOnManagementPortWithoutToken_isOpen() throws Exception {
+        // Arrange
+        URI health = URI.create("http://localhost:" + managementPort + "/actuator/health");
+
+        // Act
+        HttpResponse<String> response =
+                httpClient.send(
+                        HttpRequest.newBuilder(health).build(),
+                        HttpResponse.BodyHandlers.ofString());
+
+        // Assert
+        assertThat(response.statusCode()).isEqualTo(200);
     }
 
     private static void assertNotLoggedIn(HttpResponse<String> response) {

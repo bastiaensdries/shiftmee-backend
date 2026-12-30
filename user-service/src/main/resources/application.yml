@@ -12,3 +12,12 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+
+# De cijfers voor Prometheus staan op een aparte poort, die van buiten niet bereikbaar is.
+management:
+  server:
+    port: 9082
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
